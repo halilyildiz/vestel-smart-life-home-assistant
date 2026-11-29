@@ -35,4 +35,4 @@ Güvenlik açıklarını özel olarak bildirmek için [SECURITY.md](../SECURITY.
 
 ## Entegrasyonu kaldırma
 
-**Ayarlar → Cihazlar ve hizmetler** bölümünden entegrasyon kaydını kaldırın. Ardından HACS'tan indirilen paketi kaldırıp Home Assistant'ı yeniden başlatın. Varlıkları kullanan otomasyonları güncelleyin. Cihazlar resmî Vestel uygulamasında eşleştirilmiş olarak kalır.
+**Ayarlar → Cihazlar ve hizmetler** bölümünden entegrasyon kaydını kaldırın. Ardından Marketplace'ten indirilen paketi kaldırıp Home Assistant'ı yeniden başlatın. Varlıkları kullanan otomasyonları güncelleyin. Cihazlar resmî Vestel uygulamasında eşleştirilmiş olarak kalır.

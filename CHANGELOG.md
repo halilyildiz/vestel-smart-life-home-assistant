@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-11-29
+
+- Use Marketplace consistently in English/Turkish installation, update and help documentation.
+- Preserve technical configuration filenames and validation action identifiers.
+- No appliance-control or entity changes.
+
 ## 0.4.0 — 2026-11-29
 
 - Add controls for washing machines, French-door refrigerators, tumble dryers and manual oven cooking, using the official app's legacy command paths.
@@ -8,7 +14,7 @@
 - Report per-device coverage levels and counts of other backend collections in diagnostics, without importing their records into the legacy command pipeline.
 - Preserve WM remote-control, program and option constraints. Keep RF-specific door interpretations separate from FD data, and recognize fault definitions when checking entity availability.
 - Refresh capabilities before an action when model/firmware metadata changes. Reject stale controls after a device-family change and ignore malformed neighboring device records.
-- Simplify English/Turkish user guides and lead installation with searching for Vestel Smart Life in the HACS catalog.
+- Simplify English/Turkish user guides and lead installation with searching for Vestel Smart Life in the Marketplace catalog.
 - Preserve existing entity identities and state tokens. JSON/HCA, Tuya/Dreame, TV, charger and Oven Chef workflows remain outside this release.
 
 ## 0.3.0 — 2026-11-23
@@ -25,7 +31,7 @@
 ### Changed
 
 - Add native English/Turkish translations for entity names, option/state labels, services, selectors and user-facing errors. Use English as the source language.
-- Rename the displayed integration to **Vestel Smart Life** and update repository links and HACS shortcuts.
+- Rename the displayed integration to **Vestel Smart Life** and update repository links and Marketplace shortcuts.
 - Load optional energy history in a config-entry background task after appliance platforms and live updates start. Cancel the initial history fetch on unload.
 
 ### Fixed
@@ -45,7 +51,7 @@
 ### Validation
 
 - Expand the offline suite from 103 to 155 tests. Home Assistant classes are mostly test doubles; these tests do not certify every physical appliance or a real Home Assistant runtime.
-- Keep the existing hassfest and HACS validation workflow. New linting, dependency vulnerability scanning and automated dependency maintenance are deferred to a later release.
+- Keep the existing hassfest and Marketplace validation workflow. New linting, dependency vulnerability scanning and automated dependency maintenance are deferred to a later release.
 
 ## 0.2.1
 

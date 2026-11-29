@@ -2,10 +2,10 @@
 
 [Ana sayfa](../README.tr.md) · [English](upgrading.md)
 
-## HACS üzerinden güncelleme
+## Marketplace üzerinden güncelleme
 
 1. Home Assistant yedeği alın.
-2. HACS'tan **Vestel Smart Life** güncellemesini yükleyin.
+2. Marketplace'ten **Vestel Smart Life** güncellemesini yükleyin.
 3. Home Assistant'ı yeniden başlatın.
 
 Mevcut entegrasyon kaydını koruyun. Varlık kimlikleri, benzersiz kimlikler ve özel entegrasyon adları korunur. Cihazları kaldırmak veya Vestel uygulamasında yeniden eşleştirmek gerekmez.

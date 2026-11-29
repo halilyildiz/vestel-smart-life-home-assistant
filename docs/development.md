@@ -28,7 +28,7 @@ Run from the repository root:
 
     python -m unittest discover -s tests -v
 
-GitHub Actions runs the test suite, Home Assistant hassfest and HACS validation.
+GitHub Actions runs the test suite, Home Assistant hassfest and Marketplace validation.
 
 Tests use synthetic metadata/register examples and a minimal Home Assistant runtime. APK model descriptions are checked locally; the APK, decompiled source and raw household captures are not distributed. See the compatibility reference for the app-derived call paths.
 

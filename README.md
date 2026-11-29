@@ -26,9 +26,9 @@ Support covers Vestel's legacy cloud connection. Other connection types, robot v
 
 ## Installation
 
-Requires **Home Assistant 2026.11.0 or newer**, HACS and a Vestel app account.
+Requires **Home Assistant 2026.11.0 or newer**, Marketplace and a Vestel app account.
 
-1. Open **HACS** and search for **Vestel Smart Life**.
+1. Open **Marketplace** and search for **Vestel Smart Life**.
 2. Open the integration and select **Download**.
 3. Restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and search for **Vestel Smart Life**.
@@ -47,7 +47,7 @@ Open **Settings → Devices & services → Vestel Smart Life** and select an app
 
 ## Updating
 
-Update through HACS, then restart Home Assistant. Keep the existing integration entry; reinstalling it is not required. Read the [update guide](docs/upgrading.md) when upgrading from a version older than 0.3.0 or migrating from another integration.
+Update through Marketplace, then restart Home Assistant. Keep the existing integration entry; reinstalling it is not required. Read the [update guide](docs/upgrading.md) when upgrading from a version older than 0.3.0 or migrating from another integration.
 
 ## Help and privacy
 

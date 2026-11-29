@@ -35,4 +35,4 @@ Use [SECURITY.md](../SECURITY.md) to report a security vulnerability privately.
 
 ## Removing the integration
 
-Remove its entry under **Settings → Devices & services**, then remove the download in HACS and restart Home Assistant. Update automations that used its entities. Appliances remain paired in the official Vestel app.
+Remove its entry under **Settings → Devices & services**, then remove the download in Marketplace and restart Home Assistant. Update automations that used its entities. Appliances remain paired in the official Vestel app.

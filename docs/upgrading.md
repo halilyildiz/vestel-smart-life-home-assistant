@@ -2,10 +2,10 @@
 
 [Home](../README.md) · [Türkçe](upgrading.tr.md)
 
-## Updating through HACS
+## Updating through Marketplace
 
 1. Back up Home Assistant.
-2. Install the **Vestel Smart Life** update in HACS.
+2. Install the **Vestel Smart Life** update in Marketplace.
 3. Restart Home Assistant.
 
 Keep the existing integration entry. Entity IDs, unique IDs and custom integration names are retained. There is no need to remove devices or pair them again in the Vestel app.

@@ -26,9 +26,9 @@ Destek, Vestel'in legacy bulut bağlantısını kullanan cihazları kapsar. Diğ
 
 ## Kurulum
 
-**Home Assistant 2026.11.0 veya sonrası**, HACS ve bir Vestel uygulaması hesabı gerekir.
+**Home Assistant 2026.11.0 veya sonrası**, Marketplace ve bir Vestel uygulaması hesabı gerekir.
 
-1. **HACS**'ı açın ve **Vestel Smart Life** aratın.
+1. **Marketplace**'i açın ve **Vestel Smart Life** aratın.
 2. Entegrasyonu açıp **İndir** seçeneğini kullanın.
 3. Home Assistant'ı yeniden başlatın.
 4. **Ayarlar → Cihazlar ve hizmetler → Entegrasyon ekle** bölümünde **Vestel Smart Life** aratın.
@@ -47,7 +47,7 @@ Desteklenen cihazlar otomatik eklenir. YAML yapılandırması gerekmez. Arayüz 
 
 ## Güncelleme
 
-HACS üzerinden güncelleyin ve Home Assistant'ı yeniden başlatın. Mevcut kaydı koruyun; yeniden kurulum gerekmez. 0.3.0 öncesinden yükseltiyorsanız veya başka bir entegrasyondan geçiyorsanız [güncelleme rehberini](docs/upgrading.tr.md) okuyun.
+Marketplace üzerinden güncelleyin ve Home Assistant'ı yeniden başlatın. Mevcut kaydı koruyun; yeniden kurulum gerekmez. 0.3.0 öncesinden yükseltiyorsanız veya başka bir entegrasyondan geçiyorsanız [güncelleme rehberini](docs/upgrading.tr.md) okuyun.
 
 ## Yardım ve gizlilik
 

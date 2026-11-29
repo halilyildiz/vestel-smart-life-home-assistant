@@ -28,7 +28,7 @@ Depo kökünde çalıştırın:
 
     python -m unittest discover -s tests -v
 
-GitHub Actions; test kümesini, Home Assistant hassfest ve HACS doğrulamasını çalıştırır.
+GitHub Actions; test kümesini, Home Assistant hassfest ve Marketplace doğrulamasını çalıştırır.
 
 Testler sentetik cihaz/register örnekleri ve asgari bir Home Assistant çalışma ortamı kullanır. APK model tanımları yerel olarak incelenir; APK, uygulamanın ayrıştırılmış kaynakları ve ham ev kayıtları dağıtılmaz. Uygulamadan çıkarılan çağrı yolları uyumluluk belgesindedir.
 
