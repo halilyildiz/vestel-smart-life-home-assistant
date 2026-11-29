@@ -38,7 +38,7 @@
   "issues": {
     "unsupported_devices": {
       "title": "Unsupported Vestel device types",
-      "description": "This home contains {count} unsupported devices. Types: {device_types}. No controls were created for them; supported devices continue to work. Legacy controls: AC, WD, DW, RF; experimental controls: WM, FD; monitoring only: TD, OV."
+      "description": "This home contains {count} unsupported devices. Types: {device_types}. Supported legacy families: AC, WD, DW, RF, WM, FD, TD and OV. Other transports require their own adapter."
     },
     "incompatible_devices": {
       "title": "Incompatible Vestel model description",
@@ -417,6 +417,41 @@
       },
       "laundry_care_washing_machine_status_max_machine_spin": {
         "name": "Max machine spin"
+      },
+      "laundry_care_tumble_dryer_status_selected_program": {
+        "name": "Selected program",
+        "state": {
+          "cotton_extra_dry": "Cotton extra dry",
+          "cotton_cupboard_dry": "Cotton cupboard dry",
+          "cotton_iron_dry": "Cotton iron dry",
+          "synthetics_cupboard_dry": "Synthetics cupboard dry",
+          "synthetics_iron_dry": "Synthetics iron dry",
+          "delicate": "Delicate",
+          "time_drying": "Timed drying",
+          "baby_care": "Baby care",
+          "duvet": "Duvet",
+          "sport": "Sport",
+          "mix": "Mixed fabrics",
+          "wool_refresh": "Wool refresh",
+          "refresh": "Refresh",
+          "express34": "Express 34 min",
+          "shirts20": "Shirts 20 min"
+        }
+      },
+      "cooking_oven_status_selected_program": {
+        "name": "Selected program",
+        "state": {
+          "defrost": "Defrost",
+          "turbo": "Turbo",
+          "conventional": "Conventional",
+          "fan_assisted": "Fan assisted",
+          "pizza": "Pizza",
+          "full_grill": "Full grill",
+          "full_grill_fan": "Full grill with fan",
+          "bottom": "Bottom heat",
+          "three_d_function": "3D cooking",
+          "vap_clean": "Steam cleaning"
+        }
       }
     },
     "binary_sensor": {
@@ -802,6 +837,21 @@
       },
       "refrigeration_refrigerator_setting_child_lock": {
         "name": "Child lock"
+      },
+      "laundry_care_tumble_dryer_option_delicate": {
+        "name": "Delicate"
+      },
+      "laundry_care_tumble_dryer_option_buzzer": {
+        "name": "Buzzer"
+      },
+      "laundry_care_tumble_dryer_option_child_lock_state": {
+        "name": "Child lock"
+      },
+      "cooking_oven_option_boost": {
+        "name": "Boost"
+      },
+      "cooking_oven_setting_power": {
+        "name": "Power"
       }
     },
     "select": {
@@ -900,7 +950,31 @@
           "smart3050": "Glassware",
           "smart5060": "Auto smart",
           "smart6070": "Auto intensive",
-          "favorite1": "Favorite"
+          "favorite1": "Favorite",
+          "cotton_extra_dry": "Cotton extra dry",
+          "cotton_cupboard_dry": "Cotton cupboard dry",
+          "cotton_iron_dry": "Cotton iron dry",
+          "synthetics_cupboard_dry": "Synthetics cupboard dry",
+          "synthetics_iron_dry": "Synthetics iron dry",
+          "delicate": "Delicate",
+          "time_drying": "Timed drying",
+          "baby_care": "Baby care",
+          "sport": "Sport",
+          "mix": "Mixed fabrics",
+          "wool_refresh": "Wool refresh",
+          "refresh": "Refresh",
+          "express34": "Express 34 min",
+          "shirts20": "Shirts 20 min",
+          "defrost": "Defrost",
+          "turbo": "Turbo",
+          "conventional": "Conventional",
+          "fan_assisted": "Fan assisted",
+          "pizza": "Pizza",
+          "full_grill": "Full grill",
+          "full_grill_fan": "Full grill with fan",
+          "bottom": "Bottom heat",
+          "three_d_function": "3D cooking",
+          "vap_clean": "Steam cleaning"
         }
       },
       "refrigeration_refrigerator_setting_freezer_temperature": {
@@ -1076,6 +1150,55 @@
           "eco": "Economy",
           "holiday": "Holiday"
         }
+      },
+      "laundry_care_tumble_dryer_option_anticrease": {
+        "name": "Anti-crease",
+        "state": {
+          "deactive": "Off",
+          "active60": "60 minutes"
+        }
+      },
+      "laundry_care_tumble_dryer_option_dry_level_index": {
+        "name": "Drying level",
+        "state": {
+          "l0": "L0",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3"
+        }
+      },
+      "laundry_care_tumble_dryer_option_time_drying": {
+        "name": "Timed drying",
+        "state": {
+          "min20": "20 min",
+          "min30": "30 min",
+          "min40": "40 min",
+          "min50": "50 min",
+          "min60": "60 min",
+          "min80": "80 min",
+          "min100": "100 min",
+          "min120": "120 min",
+          "min140": "140 min",
+          "min160": "160 min",
+          "min180": "180 min",
+          "min200": "200 min"
+        }
+      },
+      "laundry_care_tumble_dryer_option_refresh": {
+        "name": "Refresh",
+        "state": {
+          "min10": "10 min",
+          "min20": "20 min",
+          "min30": "30 min",
+          "min40": "40 min",
+          "min50": "50 min",
+          "min60": "60 min",
+          "min70": "70 min",
+          "min80": "80 min",
+          "min90": "90 min",
+          "min100": "100 min",
+          "min120": "120 min"
+        }
       }
     },
     "button": {
@@ -1135,6 +1258,27 @@
       },
       "laundry_care_washing_machine_command_selection": {
         "name": "Return to program selection"
+      },
+      "laundry_care_tumble_dryer_command_start": {
+        "name": "Start"
+      },
+      "laundry_care_tumble_dryer_command_pause": {
+        "name": "Pause"
+      },
+      "cooking_oven_command_off": {
+        "name": "Turn off"
+      },
+      "cooking_oven_command_config": {
+        "name": "Return to program selection"
+      },
+      "cooking_oven_command_start": {
+        "name": "Start"
+      },
+      "cooking_oven_command_stop": {
+        "name": "Stop cooking"
+      },
+      "cooking_oven_command_continue": {
+        "name": "Continue cooking"
       }
     },
     "time": {
@@ -1157,6 +1301,15 @@
       },
       "laundry_care_washing_machine_option_delay": {
         "name": "Delayed start"
+      },
+      "laundry_care_tumble_dryer_option_delay_timer": {
+        "name": "Delayed start"
+      },
+      "cooking_oven_option_duration": {
+        "name": "Cooking duration"
+      },
+      "cooking_oven_option_setpoint_temperature": {
+        "name": "Target temperature"
       }
     },
     "climate": {

@@ -38,7 +38,7 @@
   "issues": {
     "unsupported_devices": {
       "title": "Desteklenmeyen Vestel cihaz türleri",
-      "description": "Bu evde desteklenmeyen {count} cihaz var. Türler: {device_types}. Bu cihazlar için kontrol oluşturulmadı; desteklenen cihazlar çalışmaya devam eder. Legacy kontrol: AC, WD, DW, RF; deneysel kontrol: WM, FD; yalnızca izleme: TD, OV."
+      "description": "Bu evde desteklenmeyen {count} cihaz var. Türler: {device_types}. Desteklenen legacy aileleri: AC, WD, DW, RF, WM, FD, TD ve OV. Diğer bağlantı türleri kendi adaptörünü gerektirir."
     },
     "incompatible_devices": {
       "title": "Vestel model tanımıyla uyumluluk sorunu",
@@ -417,6 +417,41 @@
       },
       "laundry_care_washing_machine_status_max_machine_spin": {
         "name": "Azami sıkma hızı"
+      },
+      "laundry_care_tumble_dryer_status_selected_program": {
+        "name": "Seçili program",
+        "state": {
+          "cotton_extra_dry": "Pamuklu ekstra kuru",
+          "cotton_cupboard_dry": "Pamuklu dolap kuruluğu",
+          "cotton_iron_dry": "Pamuklu ütü kuruluğu",
+          "synthetics_cupboard_dry": "Sentetik dolap kuruluğu",
+          "synthetics_iron_dry": "Sentetik ütü kuruluğu",
+          "delicate": "Hassas",
+          "time_drying": "Süreli kurutma",
+          "baby_care": "Bebek bakımı",
+          "duvet": "Yorgan",
+          "sport": "Spor",
+          "mix": "Karışık",
+          "wool_refresh": "Yünlü tazeleme",
+          "refresh": "Tazeleme",
+          "express34": "Hızlı 34 dk",
+          "shirts20": "Gömlek 20 dk"
+        }
+      },
+      "cooking_oven_status_selected_program": {
+        "name": "Seçili program",
+        "state": {
+          "defrost": "Buz çözme",
+          "turbo": "Turbo",
+          "conventional": "Alt ve üst ısıtma",
+          "fan_assisted": "Fan destekli",
+          "pizza": "Pizza",
+          "full_grill": "Tam ızgara",
+          "full_grill_fan": "Fanlı tam ızgara",
+          "bottom": "Alt ısıtma",
+          "three_d_function": "3D pişirme",
+          "vap_clean": "Buharlı temizlik"
+        }
       }
     },
     "binary_sensor": {
@@ -802,6 +837,21 @@
       },
       "refrigeration_refrigerator_setting_child_lock": {
         "name": "Çocuk kilidi"
+      },
+      "laundry_care_tumble_dryer_option_delicate": {
+        "name": "Hassas"
+      },
+      "laundry_care_tumble_dryer_option_buzzer": {
+        "name": "Sesli uyarı"
+      },
+      "laundry_care_tumble_dryer_option_child_lock_state": {
+        "name": "Çocuk kilidi"
+      },
+      "cooking_oven_option_boost": {
+        "name": "Hızlı ısıtma"
+      },
+      "cooking_oven_setting_power": {
+        "name": "Güç"
       }
     },
     "select": {
@@ -900,7 +950,31 @@
           "smart3050": "Cam ve bardak yıkama",
           "smart5060": "Oto akıllı",
           "smart6070": "Oto yoğun",
-          "favorite1": "Favori"
+          "favorite1": "Favori",
+          "cotton_extra_dry": "Pamuklu ekstra kuru",
+          "cotton_cupboard_dry": "Pamuklu dolap kuruluğu",
+          "cotton_iron_dry": "Pamuklu ütü kuruluğu",
+          "synthetics_cupboard_dry": "Sentetik dolap kuruluğu",
+          "synthetics_iron_dry": "Sentetik ütü kuruluğu",
+          "delicate": "Hassas",
+          "time_drying": "Süreli kurutma",
+          "baby_care": "Bebek bakımı",
+          "sport": "Spor",
+          "mix": "Karışık",
+          "wool_refresh": "Yünlü tazeleme",
+          "refresh": "Tazeleme",
+          "express34": "Hızlı 34 dk",
+          "shirts20": "Gömlek 20 dk",
+          "defrost": "Buz çözme",
+          "turbo": "Turbo",
+          "conventional": "Alt ve üst ısıtma",
+          "fan_assisted": "Fan destekli",
+          "pizza": "Pizza",
+          "full_grill": "Tam ızgara",
+          "full_grill_fan": "Fanlı tam ızgara",
+          "bottom": "Alt ısıtma",
+          "three_d_function": "3D pişirme",
+          "vap_clean": "Buharlı temizlik"
         }
       },
       "refrigeration_refrigerator_setting_freezer_temperature": {
@@ -1076,6 +1150,55 @@
           "eco": "Ekonomi",
           "holiday": "Tatil"
         }
+      },
+      "laundry_care_tumble_dryer_option_anticrease": {
+        "name": "Kırışık önleme",
+        "state": {
+          "deactive": "Kapalı",
+          "active60": "60 dakika"
+        }
+      },
+      "laundry_care_tumble_dryer_option_dry_level_index": {
+        "name": "Kurutma seviyesi",
+        "state": {
+          "l0": "L0",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3"
+        }
+      },
+      "laundry_care_tumble_dryer_option_time_drying": {
+        "name": "Süreli kurutma",
+        "state": {
+          "min20": "20 dk",
+          "min30": "30 dk",
+          "min40": "40 dk",
+          "min50": "50 dk",
+          "min60": "60 dk",
+          "min80": "80 dk",
+          "min100": "100 dk",
+          "min120": "120 dk",
+          "min140": "140 dk",
+          "min160": "160 dk",
+          "min180": "180 dk",
+          "min200": "200 dk"
+        }
+      },
+      "laundry_care_tumble_dryer_option_refresh": {
+        "name": "Tazeleme",
+        "state": {
+          "min10": "10 dk",
+          "min20": "20 dk",
+          "min30": "30 dk",
+          "min40": "40 dk",
+          "min50": "50 dk",
+          "min60": "60 dk",
+          "min70": "70 dk",
+          "min80": "80 dk",
+          "min90": "90 dk",
+          "min100": "100 dk",
+          "min120": "120 dk"
+        }
       }
     },
     "button": {
@@ -1135,6 +1258,27 @@
       },
       "laundry_care_washing_machine_command_selection": {
         "name": "Tamam / program seçimine dön"
+      },
+      "laundry_care_tumble_dryer_command_start": {
+        "name": "Başlat"
+      },
+      "laundry_care_tumble_dryer_command_pause": {
+        "name": "Duraklat"
+      },
+      "cooking_oven_command_off": {
+        "name": "Kapat"
+      },
+      "cooking_oven_command_config": {
+        "name": "Program seçimine dön"
+      },
+      "cooking_oven_command_start": {
+        "name": "Başlat"
+      },
+      "cooking_oven_command_stop": {
+        "name": "Pişirmeyi durdur"
+      },
+      "cooking_oven_command_continue": {
+        "name": "Pişirmeye devam et"
       }
     },
     "time": {
@@ -1157,6 +1301,15 @@
       },
       "laundry_care_washing_machine_option_delay": {
         "name": "Gecikmeli başlatma"
+      },
+      "laundry_care_tumble_dryer_option_delay_timer": {
+        "name": "Gecikmeli başlat"
+      },
+      "cooking_oven_option_duration": {
+        "name": "Pişirme süresi"
+      },
+      "cooking_oven_option_setpoint_temperature": {
+        "name": "Hedef sıcaklık"
       }
     },
     "climate": {

@@ -43,27 +43,31 @@ def washing_machine(model='T2'):
                   {'WMFORPR':'00003','WMDCPST':'00000','WMDOORS':'00004','WMUISET':'00003'})
 
 
-def monitoring(family):
+def new_appliance(family):
     prefix='LaundryCare.TumbleDryer' if family=='TD' else 'Cooking.Oven'
     register='TDDCPST' if family=='TD' else 'OVGENMO'
     suffix='CurrentProgramState' if family=='TD' else 'ExecutionState'
+    states=[('Off',0),('Selection',1),('Program',2),('Delay',3),('Pause',4),('End',5)] if family=='TD' else [('Off',0),('Config',1),('Running',2),('Stopped',3),('Continue',8)]
     schema={'deviceType':family,
-        'commands':[{'key':prefix+'.Command.Start','valueType':'Enum','commandName':register,'commandValue':2}],
-        'status':[enum(prefix+'.Status.'+suffix,register,[('Program',2),('Selection',1)])]}
+        'commands':[{'key':prefix+'.Command.Start','valueType':'Enum','commandName':'TDSTART' if family=='TD' else register,'commandValue':2}],
+        'status':[enum(prefix+'.Status.'+suffix,register,states)]}
     if family=='TD':
         schema['status'].append({'key':prefix+'.Status.RemoteControl','valueType':'Boolean',
                                  'commandName':'TDREMTC','length':1,'position':0})
+    else:
+        schema['status'].extend([
+            {'key':prefix+'.Status.RemoteControl','valueType':'Boolean','commandName':'OVREMOT','length':1,'position':0,'commandValue':1},
+            enum(prefix+'.Status.StandByInfo','OVRUNST',[('StandBy',0),('StandByNot',1)])])
     return Device({'deviceType':family,'wifiCardType':'HM03','deviceId':'synthetic-'+family},
-                  prepare_discovery(schema,family),{register:'00002','TDREMTC':'00001'})
+                  prepare_discovery(schema,family),{register:'00001','TDREMTC':'00001','OVREMOT':'00001','OVRUNST':'00001','TDSTART':'00000'})
 
 
 class FamilyContracts(unittest.TestCase):
     def test_coverage_has_explicit_levels(self):
         self.assertEqual(set(FAMILY_PROFILES),{'AC','WD','DW','RF','WM','FD','TD','OV'})
-        self.assertEqual(FAMILY_PROFILES['WM'].support_level,'experimental_controls')
-        self.assertEqual(FAMILY_PROFILES['FD'].support_level,'experimental_controls')
-        self.assertFalse(FAMILY_PROFILES['TD'].writable)
-        self.assertFalse(FAMILY_PROFILES['OV'].writable)
+        for profile in FAMILY_PROFILES.values():
+            self.assertEqual(profile.support_level,'controls')
+            self.assertTrue(profile.writable)
 
     def test_washer_program_and_command_encoding(self):
         for model in ('T2','T3','IC'):
@@ -106,14 +110,12 @@ class FamilyContracts(unittest.TestCase):
         self.assertFalse(expected.matches({'FDMAINA':'00032'}))
         self.assertIsNone(state.refrigerator_door_open())
 
-    def test_monitoring_projection_removes_all_write_definitions(self):
+    def test_app_based_families_have_controls_without_physical_test_gating(self):
         for family in ('TD','OV'):
-            state=monitoring(family)
-            self.assertEqual(state.support_level,'monitoring')
-            self.assertFalse(state.writable)
-            self.assertEqual(state.definitions('commands','settings','options','programs'),[])
-            with self.assertRaisesRegex(SchemaError,'monitoring only'):
-                state.validate({'key':'arbitrary'})
+            state=new_appliance(family)
+            self.assertTrue(state.writable)
+            command=state.find_suffix('.Command.Start','commands')
+            self.assertTrue(state.command(command['key']).endswith('00001' if family=='TD' else '00002'))
 
     def test_dryer_boolean_mapping_is_narrow_and_does_not_mutate_raw_schema(self):
         raw={'deviceType':'TD','status':[
@@ -132,7 +134,7 @@ class FamilyContracts(unittest.TestCase):
             prepare_discovery({'deviceType':'Washer','components':[]},'WM')
 
     def test_fault_definitions_remain_resolvable_for_entity_availability(self):
-        state=monitoring('OV')
+        state=new_appliance('OV')
         definition={'key':'Cooking.Oven.Error.TemperatureSensor','valueType':'Boolean',
                     'commandName':'OVERRMO','position':0,'length':1,'commandValue':1}
         state.discovery['errors']=[definition]
@@ -189,11 +191,11 @@ class FamilyDiscovery(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(result['bad-oven'].read_ok)
         self.assertIn('bad-oven',coordinator.compatibility_errors)
 
-    async def test_monitoring_service_rejects_write_before_network_access(self):
-        for family in ('TD','OV'):
+    async def test_unknown_family_service_rejects_write_before_network_access(self):
+        for family in ('UNKNOWN','OTHER'):
             api=SimpleNamespace(devices=AsyncMock(),status=AsyncMock(),send=AsyncMock())
             coordinator=Coordinator(None,SimpleNamespace(data={'home_id':'synthetic-home'}),api)
-            coordinator.data={'device':monitoring(family)}
+            coordinator.data={'device':Device({'deviceType':family},{},{})}
             with self.assertRaisesRegex(Exception,'monitoring only'):
                 await coordinator.apply('device',command='arbitrary')
             api.devices.assert_not_awaited();api.status.assert_not_awaited();api.send.assert_not_awaited()
@@ -207,13 +209,13 @@ class FamilyDiscovery(unittest.IsolatedAsyncioTestCase):
         self.assertIs(await api.devices('synthetic-home'),records)
         self.assertEqual(api.inventory_summary,{'homeappliances':1,'thirdpartyDevices':1,'televisions':0,'chargers':1})
 
-    async def test_monitoring_families_create_no_control_entities_even_with_raw_commands(self):
+    async def test_unknown_families_create_no_control_entities_even_with_raw_commands(self):
         # Use the established HA platform stubs without duplicating their runtime.
         from test_translations import TranslationTests
         fixture=TranslationTests();fixture.setUp()
         self.addCleanup(fixture.doCleanups)
-        for family in ('TD','OV'):
-            state=monitoring(family)
+        for family in ('UNKNOWN','OTHER'):
+            state=Device({'deviceType':family},{},{})
             state.discovery['commands']=[{'key':'synthetic.Command.Start','commandName':'OVGENMO','commandValue':2}]
             for platform in ('button','select','switch','number','time','climate'):
                 module=importlib.import_module('custom_components.vestel_appliances.'+platform)

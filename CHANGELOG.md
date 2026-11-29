@@ -2,11 +2,12 @@
 
 ## Unreleased — device-family expansion
 
-- Add experimental legacy-register controls for standalone washers (`WM`) and French-door refrigerators (`FD`), based on APK capability descriptions. These models have not been physically verified.
-- Add monitoring-only support for legacy tumble dryers (`TD`) and ovens (`OV`). Exclude write definitions and reject generic service writes for these families while their lifecycle semantics remain unresolved.
+- Add official-app-based legacy controls for standalone washers (`WM`), French-door refrigerators (`FD`), tumble dryers (`TD`) and manual oven cooking (`OV`). Physical testing of every model is not a support prerequisite.
+- Trace the dryer's actual start/pause pulse (`TDSTART=1`), preserve packed dry-target bits during program changes, and confirm resulting program state rather than the pulse echo. Normalize the app's minute-based delay and known boolean fields.
+- Add oven power and manual start/stop/continue controls with per-program temperature limits and included-option constraints. Keep parameterized Chef session workflows separate from fixed-action buttons.
 - Report per-device coverage levels and counts of other backend collections in diagnostics, without importing their records into the legacy command pipeline.
 - Preserve WM remote-control, program and option constraints. Keep RF-specific door interpretations separate from FD data, and recognize fault definitions when checking entity availability.
-- Document extracted API families, APK evidence and remaining transport work. No new release or automatic Home Assistant deployment accompanies this branch.
+- Document extracted API families, traced call chains and remaining transport work. No new release or automatic Home Assistant deployment accompanies this branch.
 
 ## 0.3.0 — 2026-11-23
 

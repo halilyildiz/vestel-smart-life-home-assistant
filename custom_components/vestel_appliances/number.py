@@ -27,7 +27,9 @@ class SettingNumber(Control, NumberEntity):
         super().__init__(*args)
         # WD delay's option range/step are minutes even though a separate
         # status definition labels the same register as hours.
-        self._attr_native_unit_of_measurement = "min" if self.key.endswith((".Delay", ".DelayTimer")) else None
+        limits = self.definition.get("valueLimits") or {}
+        unit = {"minute": "min", "minutes": "min", "celsius": "°C"}.get(limits.get("unit")) if limits.get("scale", 0) == 0 else None
+        self._attr_native_unit_of_measurement = "min" if self.key.endswith((".Delay", ".DelayTimer")) else unit
 
     @property
     def native_min_value(self):

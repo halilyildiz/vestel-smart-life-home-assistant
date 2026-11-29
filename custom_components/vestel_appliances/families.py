@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final, Literal
 
-SupportLevel = Literal["controls", "experimental_controls", "monitoring"]
+SupportLevel = Literal["controls"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,7 +19,7 @@ class FamilyProfile:
 
     @property
     def writable(self) -> bool:
-        return self.support_level != "monitoring"
+        return True
 
 
 FAMILY_PROFILES: Final[Mapping[str, FamilyProfile]] = MappingProxyType({
@@ -27,8 +27,8 @@ FAMILY_PROFILES: Final[Mapping[str, FamilyProfile]] = MappingProxyType({
     "WD": FamilyProfile("Washer-dryer", "controls"),
     "DW": FamilyProfile("Dishwasher", "controls"),
     "RF": FamilyProfile("Refrigerator", "controls"),
-    "WM": FamilyProfile("Washing machine", "experimental_controls"),
-    "FD": FamilyProfile("French-door refrigerator", "experimental_controls"),
-    "TD": FamilyProfile("Tumble dryer", "monitoring"),
-    "OV": FamilyProfile("Oven", "monitoring"),
+    "WM": FamilyProfile("Washing machine", "controls"),
+    "FD": FamilyProfile("French-door refrigerator", "controls"),
+    "TD": FamilyProfile("Tumble dryer", "controls"),
+    "OV": FamilyProfile("Oven", "controls"),
 })

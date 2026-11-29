@@ -13,8 +13,11 @@ class Readback:
 
     values: dict[str, int]
     masks: dict[str, int]
+    alternatives: tuple[Readback, ...] = ()
 
     def matches(self, registers: dict) -> bool:
+        if self.alternatives:
+            return any(branch.matches(registers) for branch in self.alternatives)
         if not self.values or not isinstance(registers, dict):
             return False
         try:
@@ -74,6 +77,20 @@ class Device:
     def status(self, suffix):
         return self.decode(self.find_suffix(suffix, "status"))
 
+    def execution_state(self) -> str:
+        suffix = ".CurrentProgramState" if self.family == "TD" else ".ExecutionState"
+        return str(self.status(suffix) or "").rsplit(".", 1)[-1]
+
+    def selected_program(self):
+        return self.status(".SelectedProgram")
+
+    def can_select_program(self) -> bool:
+        if self.family == "TD":
+            return self.execution_state() == "Selection"
+        if self.family == "OV":
+            return self.execution_state() in {"Config", "Stopped"} and not str(self.status(".StandByInfo") or "").endswith(".StandBy")
+        return self.status(".Standby") is not True and self.execution_state() in {"Selection", "PreProgram"}
+
     def refrigerator_door_open(self):
         # APK RFCloudEntityToCloudDomain maps RFDOORA == 3 to closed and
         # 0/1/2 to open. It does not distinguish the individual compartments.
@@ -98,8 +115,8 @@ class Device:
             mode_choice = next((v for v in (mode or {}).get("values", []) if v.get("value") == current), None)
             if mode_choice and key != mode["key"]:
                 included = next((v for v in mode_choice.get("includedSettings", []) if v.get("key") == key), {})
-        elif self.family in {"DW", "WD", "WM"} and ".Option." in key:
-            selected = self.status(".SelectedProgram")
+        elif self.family in {"DW", "WD", "WM", "TD", "OV"} and ".Option." in key:
+            selected = self.selected_program()
             program_name = selected.replace(".Status.SelectedProgram.", ".Program.") if selected else None
             program = next((p for p in self.discovery.get("programs", []) if p.get("key") == program_name), None)
             # Delay is a device-level option and may be omitted from a program.
@@ -107,6 +124,14 @@ class Device:
                 included = next((v for v in program.get("includedOptions", []) if v.get("key") == key), None)
                 if included is None and not key.endswith((".Delay", ".DelayTimer")):
                     included = {}
+                if self.family == "OV" and key.endswith(".Option.SetpointTemperature"):
+                    temperatures = program.get("availableTemperatures")
+                    if included and isinstance(temperatures, dict):
+                        included = {**included, "valueLimits": {
+                            target: temperatures[source] for source, target in (
+                                ("minTemperature", "min"), ("maxTemperature", "max"), ("incrementValue", "step")
+                            ) if source in temperatures
+                        }}
         return included
 
     def condition(self, key):
@@ -165,6 +190,8 @@ class Device:
         key = definition["key"]
         if not self.writable:
             raise SchemaError('monitoring_only')
+        if self.family in {"TD", "OV"}:
+            self._validate_app_controls(definition)
         if not self.read_ok or self.metadata.get("connected") is False:
             raise SchemaError('status_unavailable')
         if key.endswith((".Command.UvonOn", ".Command.UvonOff")):
@@ -225,6 +252,36 @@ class Device:
         if definition.get("key") == "Climate.AirConditioner.Setting.Temperature":
             value -= definition["commandValue"]
         return Field(definition).replace_bits(self.registers, value)
+
+    def _validate_app_controls(self, definition: dict[str, Any]) -> None:
+        """Official legacy UI state/remote prerequisites, independent of tests."""
+        key = definition["key"]
+        if self.status(".RemoteControl") is not True:
+            raise SchemaError('remote_required')
+        state = self.execution_state()
+        if self.family == "OV" and not key.endswith(".Setting.Power"):
+            if str(self.status(".StandByInfo") or "").endswith(".StandBy"):
+                raise SchemaError('wake_appliance')
+        if (".Program." in key or key == "program") and not self.can_select_program():
+            raise SchemaError('return_to_selection')
+        if self.family == "TD":
+            if key.endswith(".Command.Start") and state not in {"Selection", "Pause"}:
+                raise SchemaError('not_ready_to_start')
+            if key.endswith(".Command.Pause") and state not in {"Program", "Delay"}:
+                raise SchemaError('not_running')
+        elif self.family == "OV":
+            if key.endswith(".Command.Start") and state not in {"Config", "Stopped"}:
+                raise SchemaError('not_ready_to_start')
+            if key.endswith(".Command.Stop") and state not in {"Running", "Continue", "PreHeatingFinished"}:
+                raise SchemaError('not_running')
+            if key.endswith(".Command.Continue") and state not in {"Stopped", "PreHeatingFinished", "NormalCookingFinished"}:
+                raise SchemaError('unsupported_phase')
+        suffixes = (("supportedStates", ".CurrentProgramState" if self.family == "TD" else ".ExecutionState"),
+                    ("supportedPhases", ".ProgramPhase"))
+        for field, suffix in suffixes:
+            supported = definition.get(field)
+            if supported and self.status(suffix) not in {value.get("key") for value in supported}:
+                raise SchemaError('unsupported_phase')
 
     def incompatible_booleans(self, definition, value):
         """Fields automatically cleared when enabling an incompatible toggle."""
@@ -297,6 +354,13 @@ class Device:
         without a bit layout still require a full register match, and UV
         commands retain their explicit result-state mapping.
         """
+        if self.family == "TD" and command and command.endswith((".Command.Start", ".Command.Pause")):
+            # TDSTART is a pulse, not a persistent status register. Confirm the
+            # resulting program state instead of accepting a pulse echo.
+            names = {"Pause"} if self.execution_state() in {"Program", "Delay"} else {"Program", "Delay"}
+            return self._state_readback(".CurrentProgramState", names)
+        if self.family == "OV" and command and command.endswith(".Command.Continue"):
+            return self._state_readback(".ExecutionState", {"Continue", "Running"})
         values = self.expected_registers(codes, command=command)
         definitions = []
         if command:
@@ -322,3 +386,19 @@ class Device:
         if set(masks) != set(values):
             raise SchemaError('readback_fields_missing')
         return Readback(values, masks)
+
+    def _state_readback(self, suffix: str, names: set[str]) -> Readback:
+        definition = self.find_suffix(suffix, "status")
+        if not definition:
+            raise SchemaError('readback_definition_missing')
+        field = Field(definition)
+        layout = field.layout()
+        mask = ((1 << layout[1]) - 1) << layout[0] if layout else 65535
+        alternatives = []
+        for value in definition.get("values", []):
+            if value.get("value", "").rsplit(".", 1)[-1] in names:
+                code = field.replace_bits(self.registers, value["commandValue"])
+                alternatives.append(Readback({field.command: int(code[7:])}, {field.command: mask}))
+        if not alternatives:
+            raise SchemaError('readback_fields_missing')
+        return Readback({}, {}, tuple(alternatives))
