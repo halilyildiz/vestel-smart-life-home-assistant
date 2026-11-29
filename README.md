@@ -1,82 +1,68 @@
-# Vestel Smart Life for Home Assistant
+# Vestel Smart Life
 
-Control supported **air conditioners, washer-dryers, dishwashers and refrigerators** from Home Assistant using your Vestel Akıllı Yaşam account. See appliance status and program progress alongside the controls each model supports.
+Control your Vestel home appliances from Home Assistant. Adjust settings, select programs and follow appliance status from one place.
 
-[**Türkçe**](README.tr.md) · [Installation](#installation) · [Troubleshooting](docs/troubleshooting.md) · [Updating](docs/upgrading.md)
+[Türkçe](README.tr.md) · [Installation](#installation) · [Troubleshooting](docs/troubleshooting.md) · [Release notes](https://github.com/halilyildiz/vestel-smart-life-home-assistant/releases)
 
 [![Validation](https://github.com/halilyildiz/vestel-smart-life-home-assistant/actions/workflows/validate.yaml/badge.svg)](https://github.com/halilyildiz/vestel-smart-life-home-assistant/actions/workflows/validate.yaml)
-[![Open in Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=halilyildiz&repository=vestel-smart-life-home-assistant&category=integration)
 
-Unofficial community integration; not affiliated with or supported by Vestel. It connects to **Vestel Akıllı Yaşam / Smart Life (homevsmart)**, not Tuya Smart Life.
+An unofficial community integration for **Vestel Akıllı Yaşam / Smart Life**. Not affiliated with Vestel; does not connect to the Tuya Smart Life app.
 
-Built on [Mehmet Aktaş's MIT-licensed Vestel Smart Home integration](https://github.com/mehmetaktas/ha-vestel-smarthome), with authentication and cloud communication adapted and extended for additional appliance families. [Source acknowledgements](NOTICE.md).
+## Supported appliances
 
-This page describes `main`; check the [release notes](https://github.com/halilyildiz/vestel-smart-life-home-assistant/releases) for your installed version. **Already using an older version? Read the [migration guide](docs/upgrading.md) before updating**, especially if automations use option names or fan modes.
-
-## Will it work with my appliance?
-
-| Appliance | Available features depend on the model |
+| Appliance | Controls and status |
 | --- | --- |
-| Air conditioner | Operating mode, target temperature, fan, supported extras and timers |
-| Washer-dryer | Program selection, wash/dry options, start/pause and progress |
-| Dishwasher | Program selection, options, start/pause/cancel and progress |
-| Refrigerator | Compartment temperature targets, supported modes, child lock and screen saver |
+| Air conditioner | Mode, temperature, fan, supported extras and timers |
+| Washing machine | Programs, wash options, start/pause and progress |
+| Washer-dryer | Programs, wash/dry options, start/pause and progress |
+| Dishwasher | Programs, options, start/pause/cancel and progress |
+| Refrigerator, including French-door models | Compartment temperatures, modes and supported settings |
+| Tumble dryer | Programs, drying options, delay, start/pause/resume and progress |
+| Oven | Manual cooking programs, temperature, duration, boost, power and start/stop/continue |
 
-The appliance must already be paired with your account in the supported Vestel app. Standalone washers, standalone dryers, ovens and other device families are not supported. A Vestel-manufactured product sold under another brand or in another region is not automatically compatible.
+Appliances must already be paired in the Vestel app. Available features depend on the model, program and remote-control permission. Internet access is required.
 
-Support is based on the appliance's cloud capability description. A model/firmware compatibility list is not yet published, so support for every model is not guaranteed. This integration **needs internet access**; it does not provide local-only control.
+Support covers Vestel's legacy cloud connection. Other connection types, robot vacuums, TVs, charging stations and Oven Chef recipe workflows are not included. See [compatibility details](docs/device-families.md).
 
 ## Installation
 
-Before you start, you need **Home Assistant 2026.11.0 or newer**, HACS, and the email/password you use in the Vestel app. Enable remote control on the appliance panel if the manufacturer requires it.
+Requires **Home Assistant 2026.11.0 or newer**, HACS and a Vestel app account.
 
-1. Open **HACS** (Marketplace in some installations), then its menu → **Custom repositories**.
-2. Add the address below with category **Integration**:
+1. Open **HACS** and search for **Vestel Smart Life**.
+2. Open the integration and select **Download**.
+3. Restart Home Assistant.
+4. Open **Settings → Devices & services → Add integration** and search for **Vestel Smart Life**.
+5. Sign in with your Vestel account and select your home.
 
-   `https://github.com/halilyildiz/vestel-smart-life-home-assistant`
+Supported appliances are added automatically. No YAML configuration is needed. The interface supports English and Turkish.
 
-3. Find and install **Vestel Smart Life**, then follow any restart prompt.
-4. Open **Settings → Devices & services → Add integration → Vestel Smart Life**.
-5. Sign in with your Vestel account and select the home containing your appliances.
+## Using the integration
 
-The repository can be installed as a custom repository before public catalog acceptance. English and Turkish interface translations follow Home Assistant's language settings.
+Open **Settings → Devices & services → Vestel Smart Life** and select an appliance. Add its controls and sensors to your dashboard using Home Assistant's card editor.
 
-[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=vestel_appliances)
+- Enable remote control on the appliance panel when required.
+- Some settings are available only during program selection or in a supported mode.
+- Newly paired appliances are discovered automatically. Cloud changes may take a short time to appear.
+- Technical diagnostics and consumption estimates are disabled by default. Enable individual entities from the appliance's entity list if needed. Consumption figures are estimates, not meter readings.
 
-**Manual installation:** copy the entire `custom_components/vestel_appliances` folder, including its license and notice files, into `<your Home Assistant config>/custom_components/vestel_appliances`, restart, then follow steps 4–5.
+## Updating
 
-## First use
+Update through HACS, then restart Home Assistant. Keep the existing integration entry; reinstalling it is not required. Read the [update guide](docs/upgrading.md) when upgrading from a version older than 0.3.0 or migrating from another integration.
 
-Open **Settings → Devices & services → Vestel Smart Life**, then select an appliance. Its device page lists the controls and status entities available for that model; you can add them to your dashboard using Home Assistant's card editor. No YAML is needed for normal use.
+## Help and privacy
 
-| What you want to do | Where to start |
-| --- | --- |
-| Change the air conditioner temperature | Open its climate entity and choose a supported mode and temperature. |
-| Select a washing/dishwashing program | Use the program select entity while the appliance is ready and remote control is enabled. |
-| Check a running program | Use operating state, selected program and remaining-time sensors; some settings are locked during a cycle. |
-| Show consumption estimates | Open the device's entity list, enable the optional daily/monthly consumption entities, and allow the background history query to finish. These are estimates, not meter readings. |
+See [troubleshooting](docs/troubleshooting.md). For a bug report, [open an issue](https://github.com/halilyildiz/vestel-smart-life-home-assistant/issues) with the integration/HA versions, device model and reproduction steps.
 
-New supported appliances added to the selected app home normally appear after the next successful check, about every 45 seconds. Live cloud events also trigger updates. Appliance controls start without waiting for energy history.
+Credentials are stored in Home Assistant and used to connect to the vendor cloud. Protect configuration files and backups. Review diagnostics before sharing them. For security reports, see [SECURITY.md](SECURITY.md).
 
-## If something does not work
+## Documentation
 
-- **Cannot connect:** check the official app and internet access. Temporary cloud outages or rate limits can recover on a later check.
-- **Appliance or control unavailable:** check the selected home, panel remote-control permission and **Settings → System → Repairs**.
-- **Command accepted but not confirmed:** check the actual appliance and official app before retrying; the integration does not automatically resend an unconfirmed command.
+- [Troubleshooting](docs/troubleshooting.md)
+- [Updates and migration](docs/upgrading.md)
+- [Advanced actions](docs/advanced.md)
+- [Compatibility](docs/device-families.md)
+- [Development](docs/development.md)
 
-See the [full troubleshooting guide](docs/troubleshooting.md). For ordinary bugs, include the installed integration/HA versions, device model and steps in an [issue](https://github.com/halilyildiz/vestel-smart-life-home-assistant/issues). Download diagnostics from the integration menu and **inspect them before sharing**.
+## License and acknowledgements
 
-## Privacy
-
-Your email, password and refresh tokens are stored by Home Assistant and used to authenticate with the vendor cloud. Protect configuration files and backups. Diagnostics mask known sensitive information, but you should still review them. See [privacy details](docs/troubleshooting.md) and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
-
-## More guides
-
-- [Advanced actions and billing settings](docs/advanced.md)
-- [Updating, option-name changes and migration from other integrations](docs/upgrading.md)
-- [Development, tests and update behavior](docs/development.md)
-- [Troubleshooting, privacy and uninstalling](docs/troubleshooting.md)
-
-## License and credits
-
-Code is distributed under the [MIT license](LICENSE). The original work by **Mehmet Aktaş** is credited in [NOTICE.md](NOTICE.md), and his [complete MIT notice](licenses/ha-vestel-smarthome-MIT.txt) is retained. The installable folder includes [both MIT notices](custom_components/vestel_appliances/LICENSE) and its [NOTICE.md](custom_components/vestel_appliances/NOTICE.md); keep them when redistributing it. Vestel artwork has separate ownership and is not covered by this project's MIT grant.
+[MIT license](LICENSE). Based on [Mehmet Aktaş's Vestel Smart Home integration](https://github.com/mehmetaktas/ha-vestel-smarthome). See [NOTICE.md](NOTICE.md) for attribution and artwork terms. Both projects' MIT notices are included in the installation package.

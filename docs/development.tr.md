@@ -1,26 +1,41 @@
-# Geliştirme ve çalışma davranışı
+# Geliştirme
 
 [Ana sayfa](../README.tr.md) · [English](development.md)
 
-## Çalışma davranışı
+## Kapsam
 
-- Desteklenen yeni cihazlar, seçilen uygulama evine eklendikten sonraki başarılı sorguda bulunur; normal sorgu aralığı 45 saniyedir. Yeniden yükleme gerekmez.
-- Canlı MQTT olayları buluttan güncel durum okunmasını tetikler; bağlantı kurulamazsa düzenli sorgulama devam eder.
-- Cihaz kontrolleri ve canlı güncellemeler enerji geçmişini beklemeden başlar. Tüketim bilgileri arka planda alınır; ilk sorgu, entegrasyon kaldırılırken veya yeniden yüklenirken iptal edilir.
-- Firmware/model değişiminde özellik tanımı yenilenir. Uyumsuz bir tanım diğer cihazları durdurmaz; Ayarlar → Sistem → Onarımlar altında bildirilir.
-- Teknik tanılama ve günlük/aylık tahmini tüketim sensörleri varsayılan olarak kapalıdır. Tahminler gerçek sayaç ölçümü değildir.
-- Seçili program sensörleri, seçim kontrolü çalışma sırasında kullanılamaz olduğunda programı göstermeye devam eder.
-- Çalıştırma işlemleri cihaz panelindeki uzaktan kontrol iznine ve geçerli program durumuna bağlıdır. Geciken komut onayı otomatik tekrar gönderimine neden olmaz.
-- Paylaşılan register'larda yalnızca hedeflenen bit alanları ve otomatik kapatılan uyumsuz seçenekler doğrulanır. Aynı register'daki başka bir ayarın değişmesi onayı engellemez.
-- Geçici kimlik sunucusu hataları ve istek sınırları bağlantı hatası olarak ele alınır. Bozuk yanıtlar kayıtlı oturum bilgileri değiştirilmeden reddedilir. Gerçek hesap/token reddinde yeniden giriş istenebilir.
-- Hesaptan kaldırılan cihazların kayıtları otomatik silinmez; varlıklar kullanılamaz olarak tutulur.
+0.4.0; AC, WD, DW, RF, WM, FD, TD ve OV legacy-register ailelerini destekler. [Cihaz aileleri ve protokol davranışı](device-families.md).
+
+JSON/HCA, Tuya/Dreame, televizyon, şarj istasyonu ve fırının Şef oturumu adaptörleri bu sürümün dışındadır. Yeni bağlantıları mevcut adaptörlerin bakımından ayrı geliştirin.
+
+## Mimari
+
+- API istemcisi kimlik doğrulamayı ve üreticinin REST isteklerini yönetir.
+- Koordinatör cihazları keşfeder, özellik tanımlarını önbelleğe alır ve durumu günceller.
+- Aile adaptörleri uygulamaya özgü register davranışlarını doğrulanmış tanımlara dönüştürür.
+- Varlık platformları yerel Home Assistant tanımlarıyla kontrol ve durum sunar.
+- MQTT durum olayları güncel REST okuması ister; canlı bağlantı kesilirse düzenli sorgulama devam eder.
+
+Komutlar cihaz başına sırayla yürütülür. Her işlemden önce meta veriler ve durum okunur. Model/yazılım değişirse özellikler doğrulamadan önce yenilenir. Bit alanı değişiklikleri komşu ayarları korur. Geri okuma ilgili alanları veya beklenen durum geçişini doğrular; kabul edilmiş komut otomatik tekrar gönderilmez.
+
+Bozuk cihaz kayıtları diğer cihazları durdurmaz. Henüz desteklenen cihazı olmayan hesaplar yeni cihazları keşfedebilmek için yüklü kalır. Kaldırılan cihazlar kayıt defterinden silinmek yerine kullanılamaz olur.
+
+İsteğe bağlı tüketim geçmişi arka planda alınır ve cihaz kontrollerini geciktirmez. Teknik tanılama ve tahmini tüketim varlıkları varsayılan olarak devre dışıdır.
 
 ## Doğrulama
 
-```sh
-python -m unittest discover -s tests -v
-```
+Depo kökünde çalıştırın:
 
-Güncel çevrimdışı test kümesi 155 test içerir. Protokol sınırları, oturum hataları, yanıt doğrulama, komut geri okuması, arka plan başlangıcı, enerji hatalarının ayrılması ve tanılama maskelemesi test edilir. Verilerde sentetik cihaz bilgileri kullanılır; gerçek cihaza veya buluta çağrı yapılmaz. Home Assistant sınıflarının çoğu taklittir; bu testler gerçek Home Assistant veya tüm fiziksel modellerin doğrulaması değildir.
+    python -m unittest discover -s tests -v
 
-GitHub Actions çevrimdışı testleri, hassfest ve HACS doğrulamasını çalıştırır. Kontrollerin geçmesi, HACS genel kataloğuna kabul edildiği anlamına gelmez.
+GitHub Actions; test kümesini, Home Assistant hassfest ve HACS doğrulamasını çalıştırır.
+
+Testler sentetik cihaz/register örnekleri ve asgari bir Home Assistant çalışma ortamı kullanır. APK model tanımları yerel olarak incelenir; APK, uygulamanın ayrıştırılmış kaynakları ve ham ev kayıtları dağıtılmaz. Uygulamadan çıkarılan çağrı yolları uyumluluk belgesindedir.
+
+## Uyumluluk ve katkılar
+
+Entegrasyon alanını, mevcut benzersiz kimlikleri ve durum anahtarlarını koruyun. Değer uydurmak yerine modelin özellik sınırlarını ve ilgili uygulama akışını kullanın.
+
+Yeni model desteğinde maskelenmiş keşif/durum örnekleri, bağlantı/aile bilgisi ve eklenen davranış için bir regresyon testi sunun. Hesap bilgilerini, kişisel tanımlayıcıları veya imzalı adresleri depoya eklemeyin.
+
+Son kullanıcı adımlarını İngilizce/Türkçe README ve rehberlerde tutun. Gözlenebilir davranışı ve desteklenen özellikleri açıklayın; protokol ayrıntılarını geliştirici belgelerine koyun.

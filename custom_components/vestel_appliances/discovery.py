@@ -5,9 +5,17 @@ from typing import Any
 import math
 
 from .fields import Field, SchemaError
+from .legacy_adapters import adapt_legacy_schema
 
 GROUPS = ("settings", "options", "commands", "status", "errors", "programs")
 TYPES = {"Enum", "Boolean", "Integer", "Number", "BinaryInteger"}
+
+
+def prepare_discovery(schema: Any, family: str) -> dict[str, Any]:
+    """Apply documented app adapters, then validate every exposed definition."""
+    if not isinstance(schema, dict) or schema.get("deviceType") != family:
+        raise SchemaError("device_type_mismatch")
+    return validate_discovery(adapt_legacy_schema(schema, family), family)
 
 
 def validate_discovery(schema: Any, family: str) -> dict[str, Any]:
@@ -70,6 +78,12 @@ def _structure(value: Any, depth: int = 0) -> None:
                 if not isinstance(child, dict):
                     raise SchemaError("invalid_limits")
                 for name in ("min", "max", "step"):
+                    if name in child and (type(child[name]) not in (int, float) or not math.isfinite(child[name])):
+                        raise SchemaError("invalid_numeric_limit")
+            if key == "availableTemperatures":
+                if not isinstance(child, dict):
+                    raise SchemaError("invalid_limits")
+                for name in ("minTemperature", "maxTemperature", "incrementValue"):
                     if name in child and (type(child[name]) not in (int, float) or not math.isfinite(child[name])):
                         raise SchemaError("invalid_numeric_limit")
             _structure(child, depth + 1)

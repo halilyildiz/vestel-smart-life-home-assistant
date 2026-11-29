@@ -97,6 +97,36 @@ class CoordinatorTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HAError): await self.apply()
         self.assertEqual(self.cloud.sent, [])
 
+    async def test_malformed_neighbor_record_does_not_break_valid_device_action(self):
+        self.cloud.devices = AsyncMock(return_value=[None, "invalid", self.cloud.metadata])
+        result = await self.apply()
+        self.assertTrue(result["readback_confirmed"])
+        self.assertEqual(self.cloud.sent, ["RFSSAVE00000"])
+
+    async def test_changed_device_family_does_not_use_cached_register_controls(self):
+        self.cloud.metadata["deviceType"] = "OV"
+        with self.assertRaises(HAError):
+            await self.apply()
+        self.assertEqual(self.cloud.sent, [])
+
+    async def test_firmware_change_refreshes_constraints_before_sending(self):
+        self.cloud.metadata["wifiVersion"] = "new-version"
+        schema = copy.deepcopy(self.coordinator.schemas["test-device"])
+        schema["settings"] = [field for field in schema["settings"] if field["key"] != self.key]
+        self.cloud.discovery = AsyncMock(return_value=schema)
+        with self.assertRaises(HAError):
+            await self.apply()
+        self.cloud.discovery.assert_awaited_once_with("test-device")
+        self.assertEqual(self.cloud.sent, [])
+
+    async def test_unchanged_capabilities_after_firmware_update_still_allow_action(self):
+        self.cloud.metadata["wifiVersion"] = "new-version"
+        self.cloud.discovery = AsyncMock(return_value=copy.deepcopy(self.coordinator.schemas["test-device"]))
+        result = await self.apply()
+        self.assertTrue(result["readback_confirmed"])
+        self.cloud.discovery.assert_awaited_once_with("test-device")
+        self.assertEqual(self.cloud.sent, ["RFSSAVE00000"])
+
     async def test_whole_register_merge_uses_fresh_cloud_value(self):
         self.cloud.registers["RFTEMSE"] = "01044"  # Freezer changed since the poll.
         with patch("custom_components.vestel_appliances.coordinator.asyncio.sleep", new=AsyncMock()):

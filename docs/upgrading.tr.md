@@ -2,31 +2,45 @@
 
 [Ana sayfa](../README.tr.md) · [English](upgrading.md)
 
-Entegrasyonun görünen adı **Vestel Smart Life** oldu. Bağlanılan uygulama/hesap **Vestel Akıllı Yaşam / Smart Life (homevsmart)** olarak kalır; bu entegrasyon **Tuya Smart Life için değildir**. Yurt dışında veya farklı markalarla satılan Vestel üretimi cihazların çalışması, aynı desteklenen hesabı, bulutu ve protokolü kullanmasına bağlıdır. Diğer hesap bölgeleri ve modeller ayrıca doğrulanmalıdır.
+## HACS üzerinden güncelleme
 
-Kaynak dil İngilizcedir. Kurulum, varlık adları, seçenek/durum etiketleri, servis açıklamaları ve kullanıcıya gösterilen hatalar için Türkçe çeviriler bulunur. Görünen dil Home Assistant dil ayarlarına göre belirlenir. Yeni model alanları gerektiğinde okunabilir teknik adlarla gösterilir.
+1. Home Assistant yedeği alın.
+2. HACS'tan **Vestel Smart Life** güncellemesini yükleyin.
+3. Home Assistant'ı yeniden başlatın.
 
-`vestel_appliances` alanı, benzersiz kimlikler ve mevcut varlık kayıtları korunur. Varsayılan entegrasyon kayıt adı güncellenir; kullanıcının verdiği özel kayıt adı korunur. Mevcut varlık kimlikleri yeniden adlandırılmaz. Yeni depo adresi `halilyildiz/vestel-smart-life-home-assistant` oldu. GitHub eski `halilyildiz/vestel-akilli-yasam` adresini yönlendirir. Yeni kurulumlarda yeni adresi kullanın; mevcut HACS kurulumu güncellenemiyorsa yeniden kurmadan önce depo kaynağını kontrol edin. Yalnızca depo adresi değişti diye entegrasyon yapılandırma kaydını silmeyin.
+Mevcut entegrasyon kaydını koruyun. Varlık kimlikleri, benzersiz kimlikler ve özel entegrasyon adları korunur. Cihazları kaldırmak veya Vestel uygulamasında yeniden eşleştirmek gerekmez.
 
-**Otomasyon geçişi:** seçim seçenekleri, enum sensör durumları ve klima fan modları artık çevrilmiş metin yerine sabit makine anahtarları kullanır. Arayüz bu anahtarları seçili dilde gösterir. Yükseltmeden önce düz metin durum karşılaştıran veya seçenek/fan modu metni gönderen otomasyon, betik, şablon ve panelleri kontrol edin. Gerçek değeri Geliştirici Araçları → Durumlar bölümünden alın; çevrilmiş ekran etiketini kopyalamayın.
+**0.4.0**, cihaz desteğini genişletir; 0.3.0 ile gelen durum anahtarlarını değiştirmez.
 
-| Önceki değer | Makine anahtarı | İngilizce görünüm | Türkçe görünüm |
-| --- | --- | --- | --- |
-| `Ekonomi` | `eco` | Economy | Ekonomi |
-| `Pamuklu` | `cotton` | Cotton | Pamuklu |
-| `Soğutma` | `cooling` | Cooling | Soğutma |
-| `Auto` (klima fan modu) | `auto` | Automatic | Otomatik |
+## 0.3.0 öncesinden yükseltme
 
-Gelişmiş `vestel_appliances.apply` çağrısındaki `updates[].value` alanı üreticinin tam sayı kodunu kullanmaya devam eder; bu alana makine anahtarı yazmayın. Yükseltme öncesi ve sonrasındaki durum geçmişinde eski metinler ve yeni anahtarlar birlikte bulunabilir.
+0.3.0 sürümünde seçim seçenekleri, enum sensör durumları ve fan modları sabit anahtarlara geçirildi. Ekrandaki etiketleri Home Assistant çevirmeye devam eder.
 
-## Bu entegrasyonu güncelleme
+| Önceki düz metin değeri | Anahtar |
+| --- | --- |
+| Ekonomi | eco |
+| Pamuklu | cotton |
+| Soğutma, enum seçeneği veya sensöründe | cooling |
+| Auto, klima fan modunda | auto |
 
-Yükseltmeden önce Home Assistant yedeği alın. Paketi HACS üzerinden güncelleyin ve yeniden başlatma istemini izleyin. Mevcut `vestel_appliances` kaydını koruyun; kaldırıp yeniden eklemeniz gerekmez. Elle kurulumda `custom_components/vestel_appliances` klasörünün içeriğini, `LICENSE` ve `NOTICE.md` dahil yeni sürümle değiştirip yeniden başlatın.
+Bu değerleri karşılaştıran otomasyon, betik ve şablonları gözden geçirin. Çevrilmiş ekran etiketleri yerine Home Assistant'ın durum araçlarındaki gerçek değerleri kullanın. Gelişmiş apply işlemi üreticinin tam sayı değerlerini kullanmaya devam eder.
 
-Düz metin seçenek/enum/fan durumu kullanan betik ve otomasyonları yukarıdaki tabloya göre inceleyin. Varlık kimliklerinin korunması eski seçenek metinlerinin de korunacağı anlamına gelmez. Etkilenen otomasyonları kullanmadan önce kontrol edin. Geri dönmeniz gerekirse önceki paket sürümünüzü ve yapılandırma yedeğinizi geri yükleyin; entegrasyon otomasyonları veya kayıtlı durum geçmişini otomatik dönüştürmez.
+Ayrıntılar [0.3.0 sürüm notlarındadır](releases/0.3.0.md).
 
-## Mehmet Aktaş'ın entegrasyonundan geçiş
+## Depo ve entegrasyon adları
 
-Orijinal entegrasyon `vestel_smarthome`, bu proje `vestel_appliances` alanını kullanır. Bunlar ayrı entegrasyonlardır. Bu projeyi kurmak orijinal yapılandırma kaydını, varlık kimliklerini, panelleri veya otomasyonları otomatik taşımaz.
+Depo **halilyildiz/vestel-smart-life-home-assistant**, entegrasyon **Vestel Smart Life** adını kullanır. Dahili alan adı vestel_appliances olarak kalır.
 
-Eski varlık kimliklerini ve bunları kullanan otomasyonları not edin. Bu entegrasyonu kurup giriş yapın, aynı evi seçin, yeni varlıkları kontrol edin ve bağlantıları güncelleyin. Geçiş sırasında aynı cihazı yöneten mükerrer otomasyonları etkin bırakmayın. Eski kaydı yalnızca yeni kurulumun çalıştığını doğruladıktan sonra kaldırın. Resmî uygulamadaki cihaz eşleştirmeleri Home Assistant kayıtlarından ayrıdır.
+Eski varsayılan kayıt adları otomatik güncellenir; kullanıcının verdiği özel adlar korunur. Yalnızca görünen adı veya depo kaynağını değiştirmek için yapılandırma kaydını silmeyin.
+
+## Başka bir Vestel entegrasyonundan geçiş
+
+Mehmet Aktaş'ın orijinal entegrasyonu vestel_smarthome alanını kullanır. Yapılandırması ve varlık kimlikleri ayrıdır.
+
+Vestel Smart Life'ı kurup aynı evi seçin. Panoları ve otomasyonları yeni varlıklara göre güncelleyin. Geçiş sırasında aynı işi yapan otomasyonları devre dışı bırakın. Yeni kurulumu kontrol ettikten sonra eski kaydı kaldırın.
+
+## Elle kurulum
+
+Sürümdeki custom_components/vestel_appliances klasörünü LICENSE ve NOTICE.md dahil Home Assistant yapılandırma dizininize kopyalayın. Yeniden başlatıp **Ayarlar → Cihazlar ve hizmetler** bölümünden **Vestel Smart Life** ekleyin.
+
+Elle güncellemede Home Assistant yapılandırmasını koruyarak entegrasyon klasörünü değiştirin. Geri dönmek gerekirse önceki paketi ve gerektiğinde ona uygun yedeği geri yükleyin.

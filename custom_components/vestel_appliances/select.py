@@ -10,6 +10,8 @@ async def async_setup_entry(hass, entry, add):
 
 
 def _entities(c, uuid, state):
+    if not state.writable:
+        return []
     entities = []
     for d in state.definitions("settings", "options"):
         if d.get("valueType") != "Enum" or state.family == "AC" and d["key"].endswith((".Mode", ".Speed")):
@@ -49,11 +51,11 @@ class Program(Control, SelectEntity):
     def available(self):
         if not super().available:
             return False
-        return self.state_data.status(".Standby") is not True and str(self.state_data.status(".ExecutionState") or "").rsplit(".", 1)[-1] in {"Selection", "PreProgram"}
+        return self.state_data.can_select_program()
 
     @property
     def current_option(self):
-        current = self.state_data.status(".SelectedProgram")
+        current = self.state_data.selected_program()
         return choice(current) if current else None
 
     async def async_select_option(self, option):

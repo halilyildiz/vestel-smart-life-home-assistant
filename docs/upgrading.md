@@ -1,32 +1,46 @@
-# Updating and migrating
+# Updates and migration
 
 [Home](../README.md) · [Türkçe](upgrading.tr.md)
 
-The integration is displayed as **Vestel Smart Life**. The connected vendor app/account is **Vestel Akıllı Yaşam / Smart Life (homevsmart)**; this is **not Tuya Smart Life**. Vestel-manufactured appliances sold abroad or under other brands are compatible only if they use the supported account, cloud and legacy protocol. Other account regions and models require verification.
+## Updating through HACS
 
-English is the source language, with Turkish translations for setup, entity names, option/state labels, action descriptions and user-facing errors. Home Assistant uses its language settings to display the supported translations. Unknown model fields fall back to readable technical names.
+1. Back up Home Assistant.
+2. Install the **Vestel Smart Life** update in HACS.
+3. Restart Home Assistant.
 
-The integration domain remains `vestel_appliances`; existing unique IDs and entity registry entries are preserved. Default integration entry titles are updated, while custom entry titles are retained. Existing entity IDs are not renamed by this change. The repository is now `halilyildiz/vestel-smart-life-home-assistant`. GitHub redirects the former `halilyildiz/vestel-akilli-yasam` address. Use the new address for new installations; if an existing HACS installation cannot refresh, check its repository source before reinstalling. Do not delete the integration config entry just to change the repository address.
+Keep the existing integration entry. Entity IDs, unique IDs and custom integration names are retained. There is no need to remove devices or pair them again in the Vestel app.
 
-**Automation migration:** select options, enum sensor states and climate fan modes now use stable machine tokens rather than translated text. Home Assistant translates their displayed labels. Before upgrading, review automations, scripts, templates and dashboards that compare literal states or pass option/fan-mode strings. Check the actual tokens in Developer Tools → States, rather than copying translated display labels.
+Version **0.4.0** adds device-family support without changing the state tokens introduced in 0.3.0.
 
-| Previous value | Machine token | English display | Turkish display |
-| --- | --- | --- | --- |
-| `Ekonomi` | `eco` | Economy | Ekonomi |
-| `Pamuklu` | `cotton` | Cotton | Pamuklu |
-| `Soğutma` | `cooling` | Cooling | Soğutma |
-| `Auto` (climate fan mode) | `auto` | Automatic | Otomatik |
+## Upgrading from a version older than 0.3.0
 
-The values of the advanced `vestel_appliances.apply` action remain vendor-defined integer codes; do not substitute these state tokens for its `updates[].value` field. State history may contain both the old text and new tokens across this upgrade.
+Version 0.3.0 changed select options, enum sensor states and fan modes to stable tokens. Visible labels are still translated by Home Assistant.
 
-## Updating this integration
+| Previous literal value | Token |
+| --- | --- |
+| Ekonomi | eco |
+| Pamuklu | cotton |
+| Soğutma, in an enum option or sensor | cooling |
+| Auto, in a climate fan mode | auto |
 
-Back up Home Assistant before upgrading. Update the package through HACS and follow its restart prompt. Keep the existing `vestel_appliances` config entry; removing and adding it again is not required. For a manual installation, replace the contents of `custom_components/vestel_appliances` with the new release, including `LICENSE` and `NOTICE.md`, and restart.
+Review automations, scripts and templates that compare these values. Inspect actual states/options in Home Assistant's state tools rather than copying translated labels. The advanced apply action continues to use vendor-defined integer values.
 
-Review scripts and automations that use literal select/enum/fan states using the table above. Entity IDs are retained, but preserving IDs does not preserve old option strings. Recheck affected automations before relying on them. Restore your previous package version and configuration backup if you need to roll back; this project does not automatically rewrite your automations or recorded history.
+See the [0.3.0 release notes](releases/0.3.0.md) for the full migration details.
 
-## Coming from Mehmet Aktaş's integration
+## Repository and integration names
 
-The original integration uses `vestel_smarthome`; this project uses `vestel_appliances`. They are separate integrations. Installing this project does not migrate the original config entry, entity IDs, dashboards or automations automatically.
+The repository is **halilyildiz/vestel-smart-life-home-assistant** and the integration is **Vestel Smart Life**. The internal domain remains vestel_appliances.
 
-Record the old entity IDs and dependent automations, install this integration, sign in and select the same home, then check the new entities and update references. Avoid leaving duplicate automations active for the same appliance during the transition. Remove the old entry only after verifying the replacement. Vendor-app appliance pairings are separate from Home Assistant entries.
+Older default entry names are updated automatically; user-defined names are preserved. Do not delete the configuration entry just to change its display name or repository source.
+
+## Moving from another Vestel integration
+
+Mehmet Aktaş's original integration uses the domain vestel_smarthome. Its configuration and entity IDs are separate.
+
+Install Vestel Smart Life, select the same home and update your dashboards and automations to use the new entities. Disable duplicate automations during the transition. Remove the old entry after checking the replacement.
+
+## Manual installation
+
+Copy the complete custom_components/vestel_appliances folder from the release into your Home Assistant configuration directory, including LICENSE and NOTICE.md. Restart, then add **Vestel Smart Life** under **Settings → Devices & services**.
+
+For a manual update, replace that integration folder while preserving your Home Assistant configuration. To roll back, restore the previous package and the matching backup if needed.
