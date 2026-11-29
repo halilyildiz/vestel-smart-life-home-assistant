@@ -17,6 +17,11 @@ from .issues import update_issues
 
 
 class Coordinator(DataUpdateCoordinator):
+    @staticmethod
+    def _schema_revision(metadata):
+        return tuple(str(metadata.get(key, "")) for key in
+                     ("deviceType", "variant", "deviceModel", "wifiVersion", "wifiCardType"))
+
     def __init__(self, hass, entry, api):
         super().__init__(hass, logging.getLogger(__name__), name=DOMAIN,
                          config_entry=entry, update_interval=timedelta(seconds=SCAN_SECONDS))
@@ -54,8 +59,7 @@ class Coordinator(DataUpdateCoordinator):
             if not isinstance(uuid, str) or not uuid:
                 incompatible["missing_device_id"] = "missing_device_id"
                 continue
-            revision = tuple(str(item.get(k, "")) for k in
-                             ("deviceType", "variant", "deviceModel", "wifiVersion", "wifiCardType"))
+            revision = self._schema_revision(item)
             try:
                 if not isinstance(item.get("wifiCardType"), str) or not item["wifiCardType"]:
                     raise SchemaError("missing_transport_type")
@@ -117,10 +121,21 @@ class Coordinator(DataUpdateCoordinator):
                 raise user_error('monitoring_only')
             try:
                 items = await self.api.devices(self.entry.data["home_id"])
-                metadata = next((d for d in items if d.get("deviceId") == uuid), None)
+                metadata = next((d for d in items if isinstance(d, dict) and d.get("deviceId") == uuid), None)
                 if metadata is None or metadata.get("connected") is False:
                     raise SchemaError('device_offline')
-                fresh = Device(metadata, state.discovery, await self.api.status(uuid))
+                if (metadata.get("deviceType") != state.family
+                        or not isinstance(metadata.get("wifiCardType"), str)
+                        or not metadata["wifiCardType"]):
+                    raise SchemaError('status_unavailable')
+                schema = state.discovery
+                revision = self._schema_revision(metadata)
+                cached_revision = self.schema_versions.get(uuid, self._schema_revision(state.metadata))
+                if revision != cached_revision:
+                    schema = prepare_discovery(await self.api.discovery(uuid), state.family)
+                    self.schemas[uuid] = schema
+                    self.schema_versions[uuid] = revision
+                fresh = Device(metadata, schema, await self.api.status(uuid))
                 if not fresh.registers:
                     raise SchemaError('empty_status')
                 if command and fresh.family == "DW" and command.endswith(".Command.Cancel") and str(fresh.registers.get("DWWARNS")) in {"1", "00001"}:

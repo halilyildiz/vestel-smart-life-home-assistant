@@ -1,86 +1,68 @@
-# Vestel Smart Life — Home Assistant
+# Vestel Smart Life
 
-Desteklenen **klima, kurutmalı çamaşır makinesi, bulaşık makinesi ve buzdolabınızı** Vestel Akıllı Yaşam hesabınızla Home Assistant'tan yönetin. Cihazın desteklediği kontrolleri, durumunu ve program ilerlemesini aynı yerde görün.
+Vestel ev aletlerinizi Home Assistant üzerinden yönetin. Ayarları değiştirin, program seçin ve cihazların durumunu tek yerden takip edin.
 
-[**English**](README.md) · [Kurulum](#kurulum) · [Sorun giderme](docs/troubleshooting.tr.md) · [Güncelleme](docs/upgrading.tr.md)
+[English](README.md) · [Kurulum](#kurulum) · [Sorun giderme](docs/troubleshooting.tr.md) · [Sürüm notları](https://github.com/halilyildiz/vestel-smart-life-home-assistant/releases)
 
 [![Doğrulama](https://github.com/halilyildiz/vestel-smart-life-home-assistant/actions/workflows/validate.yaml/badge.svg)](https://github.com/halilyildiz/vestel-smart-life-home-assistant/actions/workflows/validate.yaml)
-[![Marketplace'te aç](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=halilyildiz&repository=vestel-smart-life-home-assistant&category=integration)
 
-Resmî olmayan topluluk entegrasyonudur; Vestel tarafından geliştirilmez veya desteklenmez. **Vestel Akıllı Yaşam / Smart Life (homevsmart)** hesabına bağlanır; Tuya Smart Life için değildir.
+**Vestel Akıllı Yaşam / Smart Life** için bağımsız bir topluluk entegrasyonudur. Vestel'in resmî ürünü değildir ve Tuya Smart Life uygulamasına bağlanmaz.
 
-[Mehmet Aktaş'ın MIT lisanslı Vestel Smart Home projesi](https://github.com/mehmetaktas/ha-vestel-smarthome) temel alınarak geliştirilmiştir. Kimlik doğrulama ve bulut iletişimi orijinal projeden uyarlanmış, ek cihaz aileleriyle genişletilmiştir. [Kaynak bildirimleri](NOTICE.md).
+## Desteklenen cihazlar
 
-Bu sayfa `main` dalını anlatır; kurulu sürümünüz için [sürüm notlarını](https://github.com/halilyildiz/vestel-smart-life-home-assistant/releases) kontrol edin. **Eski sürümü kullanıyorsanız yükseltmeden önce [geçiş rehberini](docs/upgrading.tr.md) okuyun**; özellikle seçenek adı veya fan modu kullanan otomasyonları gözden geçirin.
-
-## Cihazım destekleniyor mu?
-
-| Cihaz | Modele göre sunulan özellikler |
+| Cihaz | Kontroller ve durum bilgileri |
 | --- | --- |
-| Klima | Çalışma modu, hedef sıcaklık, fan, desteklenen ek özellikler ve zamanlayıcılar |
-| Kurutmalı çamaşır makinesi | Program seçimi, yıkama/kurutma seçenekleri, başlatma/duraklatma ve ilerleme |
-| Bulaşık makinesi | Program seçimi, seçenekler, başlatma/duraklatma/iptal ve ilerleme |
-| Buzdolabı | Bölme sıcaklık hedefleri, desteklenen modlar, çocuk kilidi ve ekran koruyucu |
-| Çamaşır makinesi (`WM`) | Keşifte sunulan programlar/seçenekler, başlatma/duraklatma, uzaktan kontrol ve çalışma aşaması kısıtları |
-| Çok bölmeli buzdolabı (`FD`) | Keşifte sunulan bölme sıcaklık/mod kontrolleri ve durum bilgileri |
-| Ayrı kurutucu (`TD`) | Programlar, kurutma seçenekleri, başlatma/duraklatma/devam, gecikmeli başlatma ve ilerleme |
-| Fırın (`OV`) | Manuel pişirme programları, programa göre sıcaklık, süre, hızlı ısıtma, güç, başlatma/durdurma/devam |
+| Klima | Mod, sıcaklık, fan, desteklenen ek özellikler ve zamanlayıcılar |
+| Çamaşır makinesi | Programlar, yıkama seçenekleri, başlatma/duraklatma ve ilerleme |
+| Kurutmalı çamaşır makinesi | Programlar, yıkama/kurutma seçenekleri, başlatma/duraklatma ve ilerleme |
+| Bulaşık makinesi | Programlar, seçenekler, başlatma/duraklatma/iptal ve ilerleme |
+| Buzdolabı ve çok bölmeli buzdolabı | Bölme sıcaklıkları, modlar ve desteklenen ayarlar |
+| Kurutma makinesi | Programlar, kurutma seçenekleri, gecikme, başlatma/duraklatma/devam ve ilerleme |
+| Fırın | Manuel pişirme programları, sıcaklık, süre, hızlı ısıtma, güç ve başlatma/durdurma/devam |
 
-Cihazınız uygulamadaki hesabınızla eşleştirilmiş ve uyumlu legacy register keşif şeması sunuyor olmalıdır. Destek, resmî uygulamanın komut akışları ve modelin buluttaki özellik tanımı esas alınarak geliştirilir; her modeli satın alıp fiziksel olarak denemek destek eklemenin ön koşulu değildir. WM/FD/TD/OV eklemeleri bu geliştirme dalında henüz yayımlanmamıştır. JSON/HCA modelleri, Tuya/Dreame cihazları, televizyonlar ve şarj istasyonları ayrı adaptör gerektirir. Fırının Şef tarif/oturum akışları manuel pişirme kontrollerine dahil değildir. [Protokol bulguları ve kalan işler](docs/device-families.md).
+Cihazlar önceden Vestel uygulamasıyla eşleştirilmiş olmalıdır. Kullanılabilen özellikler modele, programa ve uzaktan kontrol iznine bağlıdır. İnternet bağlantısı gerekir.
 
-Kontroller cihazın buluttaki özellik tanımından oluşturulur. Model/firmware uyumluluk listesi henüz yayımlanmadığından tüm modeller için destek garantisi yoktur. Entegrasyon **internet bağlantısı gerektirir**; yalnızca yerel ağ üzerinden çalışmaz.
+Destek, Vestel'in legacy bulut bağlantısını kullanan cihazları kapsar. Diğer bağlantı türleri, robot süpürgeler, televizyonlar, şarj istasyonları ve fırının Şef tarif akışları dahil değildir. [Uyumluluk ayrıntıları](docs/device-families.tr.md).
 
 ## Kurulum
 
-Başlamadan önce **Home Assistant 2026.11.0 veya sonrası**, HACS ve Vestel uygulamasındaki e-posta/parolanız hazır olsun. Üretici gerektiriyorsa cihaz panelinden uzaktan kontrolü etkinleştirin.
+**Home Assistant 2026.11.0 veya sonrası**, HACS ve bir Vestel uygulaması hesabı gerekir.
 
-1. **HACS**'ı (bazı kurulumlarda Marketplace) açın; menüsünden **Özel depolar** bölümüne girin.
-2. Aşağıdaki adresi **Integration** türünde ekleyin:
+1. **HACS**'ı açın ve **Vestel Smart Life** aratın.
+2. Entegrasyonu açıp **İndir** seçeneğini kullanın.
+3. Home Assistant'ı yeniden başlatın.
+4. **Ayarlar → Cihazlar ve hizmetler → Entegrasyon ekle** bölümünde **Vestel Smart Life** aratın.
+5. Vestel hesabınızla giriş yapıp evinizi seçin.
 
-   `https://github.com/halilyildiz/vestel-smart-life-home-assistant`
+Desteklenen cihazlar otomatik eklenir. YAML yapılandırması gerekmez. Arayüz İngilizce ve Türkçeyi destekler.
 
-3. **Vestel Smart Life** paketini bulup yükleyin; istenirse yeniden başlatın.
-4. **Ayarlar → Cihazlar ve hizmetler → Entegrasyon ekle → Vestel Smart Life** yolunu izleyin.
-5. Vestel hesabınızla giriş yapıp cihazlarınızın bulunduğu evi seçin.
+## Kullanım
 
-Genel katalog kabulü tamamlanmadan da özel depo yöntemiyle kurulabilir. İngilizce ve Türkçe arayüz metinleri Home Assistant dil ayarına göre gösterilir.
+**Ayarlar → Cihazlar ve hizmetler → Vestel Smart Life** bölümünden bir cihaz seçin. Kontrol ve sensörleri Home Assistant'ın kart düzenleyicisiyle panonuza ekleyebilirsiniz.
 
-[![Entegrasyon ekle](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=vestel_appliances)
+- Gereken cihazlarda panel üzerinden uzaktan kontrolü etkinleştirin.
+- Bazı ayarlar yalnızca program seçimi sırasında veya uygun çalışma modunda kullanılabilir.
+- Yeni eşleştirilen cihazlar otomatik bulunur. Buluttaki değişikliklerin görünmesi kısa bir süre alabilir.
+- Teknik tanılama ve tahmini tüketim varlıkları varsayılan olarak devre dışıdır. İhtiyacınız olanları cihazın varlık listesinden etkinleştirebilirsiniz. Tüketim değerleri tahmindir; sayaç ölçümü değildir.
 
-**Elle kurulum:** `custom_components/vestel_appliances` klasörünün tamamını, lisans ve bildirim dosyalarıyla birlikte `<Home Assistant yapılandırma dizininiz>/custom_components/vestel_appliances` konumuna kopyalayın. Yeniden başlatıp 4–5. adımları izleyin.
+## Güncelleme
 
-## İlk kullanım
+HACS üzerinden güncelleyin ve Home Assistant'ı yeniden başlatın. Mevcut kaydı koruyun; yeniden kurulum gerekmez. 0.3.0 öncesinden yükseltiyorsanız veya başka bir entegrasyondan geçiyorsanız [güncelleme rehberini](docs/upgrading.tr.md) okuyun.
 
-**Ayarlar → Cihazlar ve hizmetler → Vestel Smart Life** bölümünden bir cihazı açın. Cihaz sayfasında o modele ait kontrol ve durum varlıkları görünür. Bunları Home Assistant'ın kart düzenleyicisiyle panelinize ekleyebilirsiniz. Günlük kullanım için YAML gerekmez.
+## Yardım ve gizlilik
 
-| Yapmak istediğiniz | Nereden başlamalısınız? |
-| --- | --- |
-| Klima sıcaklığını değiştirmek | Klima varlığını açıp desteklenen bir mod ve sıcaklık seçin. |
-| Yıkama/bulaşık programı seçmek | Cihaz hazır ve uzaktan kontrol açıkken program seçimi varlığını kullanın. |
-| Çalışan programı takip etmek | Çalışma durumu, seçili program ve kalan süre sensörlerini kullanın; bazı ayarlar çalışma sırasında kilitlenir. |
-| Tüketim tahminlerini görmek | Cihazın varlık listesinde isteğe bağlı günlük/aylık tüketim varlıklarını etkinleştirin ve arka plan sorgusunu bekleyin. Bunlar tahmindir, sayaç ölçümü değildir. |
+[Sorun giderme rehberine](docs/troubleshooting.tr.md) bakın. Hata bildirmek için entegrasyon/HA sürümleri, cihaz modeli ve sorunu tekrarlayan adımlarla bir [hata kaydı açın](https://github.com/halilyildiz/vestel-smart-life-home-assistant/issues).
 
-Seçilen uygulama evine eklenen desteklenen cihazlar, normalde yaklaşık 45 saniyede bir yapılan sonraki başarılı kontrolde görünür. Canlı bulut olayları da güncellemeyi tetikler. Cihaz kontrolleri enerji geçmişini beklemeden başlar.
+Hesap bilgileri Home Assistant'ta saklanır ve üreticinin bulutuna bağlanmak için kullanılır. Yapılandırma dosyalarınızı ve yedeklerinizi koruyun. Tanılama dosyalarını paylaşmadan önce inceleyin. Güvenlik bildirimleri için [SECURITY.md](SECURITY.md) belgesini kullanın.
 
-## Bir şey çalışmıyorsa
+## Belgeler
 
-- **Bağlantı kurulamıyor:** resmî uygulamayı ve interneti kontrol edin. Geçici bulut sorunları veya istek sınırları sonraki kontrolde düzelebilir.
-- **Cihaz veya kontrol kullanılamıyor:** seçilen evi, panelin uzaktan kontrol iznini ve **Ayarlar → Sistem → Onarımlar** bölümünü kontrol edin.
-- **Komut kabul edildi ancak doğrulanmadı:** yeniden denemeden önce cihazın gerçek durumuna ve resmî uygulamaya bakın; entegrasyon doğrulanmayan komutu otomatik tekrar göndermez.
+- [Sorun giderme](docs/troubleshooting.tr.md)
+- [Güncelleme ve geçiş](docs/upgrading.tr.md)
+- [Gelişmiş işlemler](docs/advanced.tr.md)
+- [Uyumluluk](docs/device-families.tr.md)
+- [Geliştirme](docs/development.tr.md)
 
-Ayrıntılar [sorun giderme rehberinde](docs/troubleshooting.tr.md). Normal hataları [Issues](https://github.com/halilyildiz/vestel-smart-life-home-assistant/issues) bölümüne kurulu entegrasyon/HA sürümü, cihaz modeli ve tekrar adımlarıyla bildirin. Entegrasyon menüsünden tanılama indirip **paylaşmadan önce inceleyin**.
+## Lisans ve katkılar
 
-## Gizlilik
-
-E-posta, parola ve refresh token Home Assistant tarafından saklanır ve üreticinin bulutunda giriş için kullanılır. Yapılandırma dosyalarını ve yedekleri koruyun. Tanılama bilinen hassas bilgileri maskeler; yine de dosyayı gözden geçirin. Ayrıntılar için [gizlilik rehberine](docs/troubleshooting.tr.md), özel güvenlik bildirimi için [SECURITY.md](SECURITY.md) dosyasına bakın.
-
-## Diğer rehberler
-
-- [Gelişmiş servisler ve fatura ayarları](docs/advanced.tr.md)
-- [Güncelleme, seçenek adı değişiklikleri ve diğer entegrasyonlardan geçiş](docs/upgrading.tr.md)
-- [Geliştirme, testler ve güncelleme davranışı](docs/development.tr.md)
-- [Sorun giderme, gizlilik ve kaldırma](docs/troubleshooting.tr.md)
-
-## Lisans ve teşekkür
-
-Kod [MIT lisansı](LICENSE) ile yayımlanır. **Mehmet Aktaş'ın** orijinal çalışmasına [NOTICE.md](NOTICE.md) içinde atıf yapılır ve [tam MIT bildirimi](licenses/ha-vestel-smarthome-MIT.txt) korunur. Kurulabilir klasörde [iki MIT bildirimi](custom_components/vestel_appliances/LICENSE) ve [NOTICE.md](custom_components/vestel_appliances/NOTICE.md) bulunur; yeniden dağıtımda bunları koruyun. Vestel görselleri ayrı hak sahiplerine aittir ve projenin MIT iznine dahil değildir.
+[MIT lisansıyla](LICENSE) yayımlanır. [Mehmet Aktaş'ın Vestel Smart Home entegrasyonunu](https://github.com/mehmetaktas/ha-vestel-smarthome) temel alır. Kaynak atıfları ve görsellerin koşulları [NOTICE.md](NOTICE.md) belgesindedir. Kurulum paketi iki projenin MIT bildirimlerini de içerir.

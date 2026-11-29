@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased — device-family expansion
+## 0.4.0 — 2026-11-29
 
-- Add official-app-based legacy controls for standalone washers (`WM`), French-door refrigerators (`FD`), tumble dryers (`TD`) and manual oven cooking (`OV`). Physical testing of every model is not a support prerequisite.
+- Add controls for washing machines, French-door refrigerators, tumble dryers and manual oven cooking, using the official app's legacy command paths.
 - Trace the dryer's actual start/pause pulse (`TDSTART=1`), preserve packed dry-target bits during program changes, and confirm resulting program state rather than the pulse echo. Normalize the app's minute-based delay and known boolean fields.
 - Add oven power and manual start/stop/continue controls with per-program temperature limits and included-option constraints. Keep parameterized Chef session workflows separate from fixed-action buttons.
 - Report per-device coverage levels and counts of other backend collections in diagnostics, without importing their records into the legacy command pipeline.
 - Preserve WM remote-control, program and option constraints. Keep RF-specific door interpretations separate from FD data, and recognize fault definitions when checking entity availability.
-- Document extracted API families, traced call chains and remaining transport work. No new release or automatic Home Assistant deployment accompanies this branch.
+- Refresh capabilities before an action when model/firmware metadata changes. Reject stale controls after a device-family change and ignore malformed neighboring device records.
+- Simplify English/Turkish user guides and lead installation with searching for Vestel Smart Life in the HACS catalog.
+- Preserve existing entity identities and state tokens. JSON/HCA, Tuya/Dreame, TV, charger and Oven Chef workflows remain outside this release.
 
 ## 0.3.0 — 2026-11-23
 
